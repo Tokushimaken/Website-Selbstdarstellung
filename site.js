@@ -276,9 +276,13 @@
 
   // Start: Einstellungen und Texte laden, dann Seite aufbauen
   const get = n => fetch(`content/${n}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r; return r.json(); });
-  Promise.all([get('settings'), get('en')]).then(([s, d]) => {
+  const ready = Promise.all([get('settings'), get('en')]).then(([s, d]) => {
     S = s || {}; L = d || {};
     applyDesign(S.design);
     render();
-  }).catch(() => { app.innerHTML = `<p>${UI.en.error}</p>`; });
+    return S;
+  });
+  // Für die Design-Vorschau (vorschau.html): Sie zeigt diese Seite an und probiert Einstellungen darin aus
+  window.siteDesign = { FONTS, THEMES, ACCENTS, KEYS, apply: applyDesign, ready };
+  ready.catch(() => { app.innerHTML = `<p>${UI.en.error}</p>`; });
 }

@@ -69,6 +69,7 @@ content:
         fields:
           - name: theme
             label: Farbschema
+            description: "[Design-Vorschau öffnen](https://tokushimaken.github.io/Website-Selbstdarstellung/vorschau.html): Farben und Schriften an deiner Website ausprobieren, bevor du sie hier einstellst."
             type: select
             options:
               values:
@@ -119,6 +120,7 @@ content:
                   - { name: line, label: Trennlinien, type: string }
           - name: font_body
             label: Schrift für Fließtext und Name
+            description: "[Design-Vorschau öffnen](https://tokushimaken.github.io/Website-Selbstdarstellung/vorschau.html): Farben und Schriften an deiner Website ausprobieren, bevor du sie hier einstellst."
             type: select
             options:
               values:

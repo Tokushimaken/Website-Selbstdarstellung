@@ -18,7 +18,7 @@ const pages = [
 ];
 
 mkdirSync('_site', { recursive: true });
-for (const item of ['style.css', 'site.js', 'content', 'images']) {
+for (const item of ['style.css', 'site.js', 'vorschau.html', 'content', 'images']) {
   if (existsSync(item)) cpSync(item, `_site/${item}`, { recursive: true });
 }
 if (existsSync('CNAME')) cpSync('CNAME', '_site/CNAME');
