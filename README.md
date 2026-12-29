@@ -54,6 +54,18 @@ Unter *1 · Allgemein* → *Design* stellst du ein:
 
 Leere Felder bedeuten: Standardwert.
 
+## Besucherstatistik (Google Analytics)
+
+Ohne Mess-ID ist die Statistik ausgeschaltet und es erscheint kein Banner. So schaltest du sie ein:
+
+1. Auf [analytics.google.com](https://analytics.google.com) ein Konto und eine Property anlegen, als Plattform **Web** wählen und die Adresse der Website eintragen.
+2. In den Kontoeinstellungen die **Bedingungen zur Auftragsverarbeitung** akzeptieren. In der Property unter *Datenaufbewahrung* **2 Monate** einstellen, denn so steht es in der Datenschutzerklärung. **Google-Signale** ausgeschaltet lassen.
+3. Die **Mess-ID** (beginnt mit `G-`) in der Admin-Konsole unter *1 · Allgemein* → *Besucherstatistik (Google Analytics)* eintragen und speichern.
+
+Danach fragt ein Banner die Besucher um Erlaubnis. Erst nach der Zustimmung wird Google Analytics geladen, deshalb zählt die Statistik nur Personen, die zustimmen. Über *Cookie settings* im Fuß der Seite lässt sich die Entscheidung jederzeit ändern. Der Abschnitt zu Google Analytics in der Datenschutzerklärung erscheint automatisch.
+
+Die **Auswertung** siehst du auf [analytics.google.com](https://analytics.google.com). In die Admin-Konsole lässt sie sich nicht einbauen.
+
 ## Was automatisch passiert
 
 - **Spamschutz:** Die E-Mail-Adresse steht nicht im Quelltext der Seite und erscheint erst, wenn jemand auf „E-Mail-Adresse anzeigen“ klickt.

@@ -155,6 +155,11 @@ content:
             label: "Eigenes CSS (für Fortgeschrittene, wird zuletzt angewendet)"
             type: code
             options: { language: css }
+      - name: analytics
+        label: "Besucherstatistik (Google Analytics)"
+        type: object
+        fields:
+          - { name: ga_id, label: "Mess-ID, z. B. G-XXXXXXXXXX (leer = ausgeschaltet). Auswertung: analytics.google.com", type: string }
       - name: seo
         label: "Suchmaschinen & geteilte Links"
         type: object
@@ -213,4 +218,5 @@ content:
           - { name: content, label: Inhalt, type: rich-text, options: { format: html } }
       - { name: impressum, label: Impressum, type: rich-text, options: { format: html } }
       - { name: privacy, label: Datenschutzerklärung, type: rich-text, options: { format: html } }
+      - { name: privacy_analytics, label: "Datenschutzerklärung: Abschnitt Google Analytics (erscheint nur, wenn eine Mess-ID eingetragen ist)", type: rich-text, options: { format: html } }
 

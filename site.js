@@ -9,14 +9,18 @@
       talks: 'Vorträge', profiles: 'Profile', contact: 'Kontakt', email: 'E-Mail', office: 'Büro',
       showEmail: 'E-Mail-Adresse anzeigen', impressum: 'Impressum', privacy: 'Datenschutz',
       back: '← Zur Startseite', other: 'English', otherLang: 'en', photo: 'Porträt von ',
-      fullList: 'Vollständige Liste', error: 'Inhalte konnten nicht geladen werden.'
+      fullList: 'Vollständige Liste', error: 'Inhalte konnten nicht geladen werden.',
+      cookies: 'Cookie-Einstellungen', accept: 'Zustimmen', decline: 'Ablehnen',
+      consent: 'Darf diese Website Google Analytics nutzen? Dabei werden Cookies gesetzt und Nutzungsdaten an Google übermittelt, um Besuche zu zählen. Die Zustimmung ist freiwillig und jederzeit unten auf der Seite widerrufbar.'
     },
     en: {
       about: 'About', news: 'News', research: 'Research', publications: 'Publications',
       talks: 'Talks', profiles: 'Profiles', contact: 'Contact', email: 'Email', office: 'Office',
       showEmail: 'Show email address', impressum: 'Legal notice', privacy: 'Privacy',
       back: '← Back to home', other: 'Deutsch', otherLang: 'de', photo: 'Portrait of ',
-      fullList: 'Full list', error: 'Content could not be loaded.'
+      fullList: 'Full list', error: 'Content could not be loaded.',
+      cookies: 'Cookie settings', accept: 'Accept', decline: 'Decline',
+      consent: 'May this website use Google Analytics? It sets cookies and sends usage data to Google to count visits. Your consent is voluntary, and you can withdraw it at any time at the bottom of the page.'
     }
   };
 
@@ -155,6 +159,7 @@
     const parts = [`© ${new Date().getFullYear()} ${esc(S.name)}`];
     if (sec.impressum !== false) parts.push(`<a href="impressum.html">${UI[lang].impressum}</a>`);
     if (sec.privacy !== false) parts.push(`<a href="datenschutz.html">${UI[lang].privacy}</a>`);
+    if (gaId()) parts.push(`<button class="link" id="cookie-settings" type="button">${UI[lang].cookies}</button>`);
     return `<footer>${parts.join(' · ')}</footer>`;
   }
 
@@ -195,14 +200,17 @@
     if (b) b.onclick = () => {
       const e = S.contact.email;
       document.getElementById('mail').innerHTML = `<a href="mailto:${esc(e)}">${esc(e)}</a>`;
+      track('show_email');
     };
   }
 
   function renderLegal() {
     const key = page === 'impressum' ? 'impressum' : 'privacy';
     const text = page === 'impressum' ? L.impressum : L.privacy;
+    // Der Abschnitt zu Google Analytics erscheint nur, wenn Google Analytics eingeschaltet ist
+    const extra = page !== 'impressum' && gaId() ? rich(L.privacy_analytics) : '';
     app.innerHTML = `<p class="back"><a href="index.html">${UI[lang].back}</a></p>` +
-      `<article class="legal"><h1>${UI[lang][key]}</h1>${rich(text)}</article>` + footer();
+      `<article class="legal"><h1>${UI[lang][key]}</h1>${rich(text)}${extra}</article>` + footer();
   }
 
   function render() {
@@ -212,6 +220,83 @@
     setMeta('description', L.description);
     page === 'index' ? renderHome() : renderLegal();
     externalLinks();
+    startAnalytics();
+  }
+
+  // ===== Google Analytics =====
+  // Aktiv nur mit einer Mess-ID aus der Admin-Konsole. Vor der Zustimmung wird nichts von Google
+  // geladen und kein Cookie gesetzt. Die Entscheidung gilt 12 Monate, danach wird erneut gefragt.
+  const CONSENT = 'analytics-consent', YEAR = 365 * 24 * 60 * 60;
+  // In einem iframe (Design-Vorschau) bleibt alles aus, damit Tests nicht mitgezählt werden.
+  const framed = window.self !== window.top;
+  const gaId = () => { if (framed) return ''; const id = String(S.analytics?.ga_id || '').trim().toUpperCase(); return /^G-[A-Z0-9]{4,}$/.test(id) ? id : ''; };
+  function consent() {
+    const [answer, time] = (store.get(CONSENT) || '').split(':');
+    return Date.now() - Number(time) < YEAR * 1000 ? answer : '';
+  }
+  let gaLoaded = false, gaActive = false;
+
+  function track(event) { if (gaActive) window.gtag('event', event); }
+
+  function enableAnalytics() {
+    const id = gaId();
+    window[`ga-disable-${id}`] = false;
+    gaActive = true;
+    if (gaLoaded) return;
+    gaLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id, {
+      allow_google_signals: false, allow_ad_personalization_signals: false,
+      cookie_expires: YEAR, cookie_update: false
+    });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+    document.head.appendChild(s);
+  }
+
+  // Widerruf: Messung stoppen und die Cookies von Google Analytics löschen
+  function disableAnalytics() {
+    window[`ga-disable-${gaId()}`] = true;
+    gaActive = false;
+    const parts = location.hostname.split('.');
+    const domains = ['', ...parts.map((_, i) => `; domain=${parts.slice(i).join('.')}`)];
+    for (const name of document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga(_|$)/.test(n)))
+      for (const d of domains) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+  }
+
+  function showBanner(focus) {
+    document.getElementById('consent')?.remove();
+    const b = document.createElement('div');
+    b.id = 'consent';
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', UI[lang].cookies);
+    b.innerHTML = `<div><p>${UI[lang].consent} <a href="datenschutz.html">${UI[lang].privacy}</a></p>` +
+      `<p class="choice"><button type="button" data-answer="no">${UI[lang].decline}</button>` +
+      `<button type="button" data-answer="yes">${UI[lang].accept}</button></p></div>`;
+    b.onclick = e => {
+      const answer = e.target.dataset.answer;
+      if (!answer) return;
+      store.set(CONSENT, `${answer}:${Date.now()}`);
+      answer === 'yes' ? enableAnalytics() : disableAnalytics();
+      b.remove();
+      document.body.style.paddingBottom = '';
+      if (focus) document.getElementById('cookie-settings')?.focus();
+    };
+    document.body.appendChild(b);
+    // Platz schaffen, damit das Banner Impressum und Datenschutz im Fuß nicht verdeckt
+    document.body.style.paddingBottom = `${b.offsetHeight}px`;
+    if (focus) b.querySelector('button').focus();
+  }
+
+  function startAnalytics() {
+    if (!gaId()) return;
+    document.getElementById('cookie-settings').onclick = () => showBanner(true);
+    const answer = consent();
+    if (answer === 'yes') enableAnalytics();
+    else if (answer !== 'no') showBanner(false);
   }
 
   // Design aus der Admin-Konsole (Bereich „Design“) als CSS-Variablen anwenden
