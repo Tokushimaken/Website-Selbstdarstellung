@@ -75,5 +75,8 @@
     "photo_shape": "round",
     "photo_size": 120,
     "custom_css": ""
+  },
+  "analytics": {
+    "ga_id": ""
   }
 }
