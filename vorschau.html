@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Design-Vorschau</title>
+  <!--
+    Probiert die Einstellungen aus dem Bereich „Design“ der Admin-Konsole an der echten Startseite aus.
+    Hier wird nichts gespeichert. Farben und Schriften kommen aus site.js. Nur die Bezeichnungen stehen
+    unten im Skript und müssen mit denen in .pages.yml übereinstimmen.
+  -->
+  <style>
+    :root { --ink: #1c1f23; --soft: #5b636b; --edge: #d5d9dd; --face: #fff; --back: #eef0f2; --mark: #1f4e8c; color-scheme: light; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #e9ebed; --soft: #a5adb5; --edge: #3b4148; --face: #1e2226; --back: #14171a; --mark: #8fb4ff; color-scheme: dark; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--back); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .top { padding: 1.25rem 1.5rem 0; }
+    h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+    p { margin: 0; }
+    .hint { color: var(--soft); font-size: .9rem; }
+    .layout { display: grid; grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); gap: 1.5rem; padding: 1.25rem 1.5rem 2rem; align-items: start; }
+    .controls { display: grid; gap: 1.5rem; min-width: 0; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend, summary { font-weight: 600; padding: 0; margin-bottom: .5rem; }
+    summary { cursor: pointer; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; }
+    .fonts { grid-template-columns: 1fr 1fr; }
+    .choice { position: relative; display: block; border: 1px solid var(--edge); border-radius: 6px; background: var(--face); cursor: pointer; overflow: hidden; }
+    .choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .choice:has(:checked) { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); }
+    .choice:has(:focus-visible), button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+    .choice .name { display: block; padding: .35rem .6rem; font-size: .85rem; line-height: 1.3; }
+    .choice:has(:checked) .name { font-weight: 600; }
+    .mini { display: block; padding: .6rem; font-size: .8rem; line-height: 1.45; border-bottom: 1px solid var(--edge); }
+    .mini b { display: block; font-weight: normal; font-size: 1.05rem; }
+    .mini span { display: block; }
+    .mini u { text-underline-offset: 2px; }
+    .fontsample { display: block; padding: .5rem .6rem 0; font-size: 1.2rem; line-height: 1.3; }
+    .fontsample small { display: block; font-size: .85rem; }
+    .dots { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .dots .choice { display: flex; align-items: center; padding-left: .6rem; }
+    .dot { width: 1rem; height: 1rem; border-radius: 50%; flex: none; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 0 .75rem; margin-bottom: .75rem; font-size: .95rem; }
+    .row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--mark); }
+    .row output { font-variant-numeric: tabular-nums; color: var(--soft); }
+    .check { display: flex; gap: .6rem; align-items: center; min-height: 2.25rem; }
+    .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--mark); }
+    .own { display: grid; grid-template-columns: 1fr auto auto; gap: .4rem .75rem; align-items: center; margin-top: .6rem; }
+    .own input { width: 3rem; height: 2rem; padding: 2px; border: 1px solid var(--edge); border-radius: 4px; background: var(--face); }
+    textarea { width: 100%; min-height: 7rem; margin-top: .5rem; padding: .5rem; font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--edge); border-radius: 6px; background: var(--face); color: var(--ink); }
+    button, .button { font: inherit; font-size: .9rem; padding: .4rem .8rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--face); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+    button[aria-pressed=true] { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); font-weight: 600; }
+    button:disabled { opacity: .5; cursor: default; }
+    .own button { padding: .2rem .5rem; }
+    .result { position: sticky; top: 1rem; min-width: 0; }
+    .bar { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: .75rem; }
+    .group { display: flex; gap: .4rem; }
+    #stage { height: min(62vh, 44rem); overflow: hidden; border: 1px solid var(--edge); border-radius: 6px; background: var(--face); }
+    #stage iframe { border: 0; display: block; transform-origin: 0 0; }
+    #stage.phone { width: 377px; max-width: 100%; margin: 0 auto; }
+    .todo { margin-top: 1rem; padding: 1rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--face); }
+    .todo h2 { font-size: 1rem; margin: 0 0 .25rem; }
+    .todo ul { margin: .6rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+    .todo pre { white-space: pre-wrap; margin: .25rem 0; font-size: .85rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+    @media (max-width: 860px) {
+      .top { padding: 1rem 1rem 0; }
+      .layout { display: flex; flex-direction: column; align-items: stretch; padding: 1rem; gap: 1.25rem; }
+      .result { display: contents; }
+      .view { order: -1; position: sticky; top: 0; z-index: 1; background: var(--back); padding: .5rem 0; }
+      .bar { margin-bottom: .5rem; gap: .4rem; }
+      .bar button { padding: .35rem .55rem; }
+      #stage { height: 38vh; }
+    }
+  </style>
+</head>
+<body>
+<div class="top">
+  <h1>Design-Vorschau</h1>
+  <p class="hint">Probiere Schriften und Farben an deiner echten Seite aus. Hier wird nichts gespeichert.</p>
+</div>
+<div class="layout">
+  <form class="controls" id="controls" autocomplete="off"></form>
+  <div class="result">
+    <div class="view">
+      <div class="bar">
+        <div class="group" role="group" aria-label="Gerät">
+          <button type="button" data-device="desktop" aria-pressed="true">Computer</button>
+          <button type="button" data-device="phone" aria-pressed="false">Handy</button>
+        </div>
+        <div class="group" role="group" aria-label="Modus">
+          <button type="button" data-mode="light" aria-pressed="true">Hell</button>
+          <button type="button" data-mode="dark" aria-pressed="false">Dunkel</button>
+        </div>
+      </div>
+      <div id="stage"><iframe id="site" src="index.html" title="Vorschau deiner Website"></iframe></div>
+    </div>
+    <div class="todo">
+      <h2>So übernimmst du dieses Design</h2>
+      <div id="todo" aria-live="polite"><p class="hint">Vorschau wird geladen …</p></div>
+      <div class="actions">
+        <a class="button" href="https://app.pagescms.org" target="_blank" rel="noopener noreferrer">Admin-Konsole öffnen</a>
+        <button type="button" id="reset" disabled>Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+{
+  // Bezeichnungen wie in .pages.yml
+  const LABELS = {
+    theme: { classic: 'Klassisch – Papierweiß mit Blau', white: 'Reinweiß – Schwarz auf Weiß', sand: 'Sand – warmes Beige mit Braun', sage: 'Salbei – zartes Grün mit Waldgrün', navy: 'Nachtblau – kühles Blau', bordeaux: 'Bordeaux – Weinrot auf Hellrosa', graphite: 'Graphit – Grau mit Petrol' },
+    accent: { blue: 'Blau', navy: 'Dunkelblau', petrol: 'Petrol', green: 'Grün', bordeaux: 'Bordeaux', red: 'Rot', orange: 'Orange', violet: 'Violett', brown: 'Braun', graphite: 'Graphit' },
+    font: { serif: 'Serif klassisch (Georgia)', 'serif-modern': 'Serif modern (Charter / Cambria)', sans: 'Sans modern (Systemschrift)', 'sans-classic': 'Sans klassisch (Helvetica / Arial)', humanist: 'Sans humanistisch (Gill Sans / Calibri)', mono: 'Schreibmaschine (Monospace)' },
+    photo_shape: { round: 'Rund', rounded: 'Abgerundete Ecken', square: 'Eckig' },
+    color: { text: 'Text', muted: 'Nebentext', bg: 'Hintergrund', link: 'Links', line: 'Trennlinien' },
+    mode: { light: 'Heller Modus', dark: 'Dunkler Modus' }
+  };
+  const NUMBERS = { font_size: ['Schriftgröße', 12, 28], width: ['Maximale Textbreite', 480, 1400], photo_size: ['Fotogröße', 48, 320] };
+  const DEFAULTS = { theme: 'classic', accent: '', dark_mode: true, font_body: 'serif', font_ui: 'sans', headings_uppercase: true, font_size: 18, width: 672, photo_shape: 'round', photo_size: 120, custom_css: '' };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const frame = $('site'), stage = $('stage'), form = $('controls');
+  let site, saved, design, mode = 'light', device = 'desktop';
+
+  // Leere Felder in der Konsole bedeuten Standardwert
+  const normalize = d => {
+    const out = { custom_colors: { light: {}, dark: {} } };
+    for (const k in DEFAULTS) out[k] = d?.[k] === undefined || d[k] === null || d[k] === '' ? DEFAULTS[k] : d[k];
+    for (const m of ['light', 'dark']) for (const k in LABELS.color) out.custom_colors[m][k] = d?.custom_colors?.[m]?.[k] || '';
+    return out;
+  };
+  const radio = (name, value, inner) => `<label class="choice"><input type="radio" name="${name}" value="${value}"${String(design[name]) === value ? ' checked' : ''}>${inner}</label>`;
+
+  function themeCard(value, label) {
+    const [text, muted, bg, link, line] = site.THEMES[value][mode];
+    return radio('theme', value, `<span class="mini" aria-hidden="true" style="background:${bg};color:${text};border-color:${line}"><b>Dein Name</b><span style="color:${muted}">Universität</span><u style="color:${link}">Publikation</u></span><span class="name">${label.replace(/ – .*/, '')}</span>`);
+  }
+  const fontCards = name => Object.entries(LABELS.font).map(([v, label]) =>
+    radio(name, v, `<span class="fontsample" aria-hidden="true" style="font-family:${esc(site.FONTS[v])}">${name === 'font_body' ? 'Über mich<small>Größe, Maß &amp; 1234</small>' : 'Publikationen'}</span><span class="name">${label}</span>`)).join('');
+  const check = (name, label) => `<label class="check"><input type="checkbox" name="${name}"${design[name] !== false ? ' checked' : ''}> ${label}</label>`;
+
+  // Farbe, die ohne eigene Angabe gilt
+  function schemeColor(key) {
+    if (key === 'link' && site.ACCENTS[design.accent]) return site.ACCENTS[design.accent][mode === 'light' ? 0 : 1];
+    return site.THEMES[design.theme in site.THEMES ? design.theme : 'classic'][mode][site.KEYS.indexOf(key)];
+  }
+  // Farbfelder können nur #rrggbb anzeigen, in der Konsole sind auch Namen wie "red" erlaubt
+  function hex(c) {
+    const x = document.createElement('canvas').getContext('2d');
+    x.fillStyle = c;
+    return /^#[0-9a-f]{6}$/.test(x.fillStyle) ? x.fillStyle : '#000000';
+  }
+
+  function drawColors() {
+    $('themes').innerHTML = Object.entries(LABELS.theme).map(([v, l]) => themeCard(v, l)).join('');
+    $('accents').innerHTML = radio('accent', '', '<span class="name" style="padding-left:0">Passend zum Farbschema</span>') +
+      Object.entries(LABELS.accent).map(([v, l]) => radio('accent', v, `<span class="dot" style="background:${site.ACCENTS[v][mode === 'light' ? 0 : 1]}"></span><span class="name">${l}</span>`)).join('');
+    drawOwn();
+  }
+  function drawOwn() {
+    const own = design.custom_colors[mode];
+    $('own').innerHTML = `<p class="hint">Gilt für: ${LABELS.mode[mode]}. Eigene Farben haben Vorrang vor Farbschema und Linkfarbe.</p><div class="own">` +
+      Object.entries(LABELS.color).map(([k, l]) => `<label for="own-${k}">${l}</label><input type="color" id="own-${k}" data-own="${k}" value="${hex(own[k] || schemeColor(k))}"><button type="button" data-clear="${k}" aria-label="${l}: eigene Farbe entfernen"${own[k] ? '' : ' disabled'}>Entfernen</button>`).join('') + '</div>';
+  }
+
+  function drawControls() {
+    const hasOwn = ['light', 'dark'].some(m => Object.values(design.custom_colors[m]).some(Boolean));
+    form.innerHTML = `
+      <fieldset><legend>Farbschema</legend><div class="choices" id="themes"></div></fieldset>
+      <fieldset><legend>Linkfarbe</legend><div class="dots" id="accents"></div></fieldset>
+      <fieldset><legend>Schrift für Fließtext und Name</legend><div class="choices fonts">${fontCards('font_body')}</div></fieldset>
+      <fieldset><legend>Schrift für Menü, Bereichsüberschriften und Fußzeile</legend><div class="choices fonts">${fontCards('font_ui')}</div>
+        <p class="hint" style="margin-top:.5rem">Die Website nutzt Schriften, die auf dem jeweiligen Gerät vorhanden sind. Auf anderen Geräten kann eine ähnliche Schrift erscheinen.</p></fieldset>
+      <fieldset><legend>Größen</legend>${Object.entries(NUMBERS).map(([k, [l, min, max]]) =>
+        `<label class="row"><span>${l}</span><output id="out-${k}">${esc(design[k])} px</output><input type="range" name="${k}" min="${min}" max="${max}" value="${esc(design[k])}"></label>`).join('')}</fieldset>
+      <fieldset><legend>Form des Porträtfotos</legend><div class="dots">${Object.entries(LABELS.photo_shape).map(([v, l]) => radio('photo_shape', v, `<span class="name" style="padding-left:0">${l}</span>`)).join('')}</div></fieldset>
+      <fieldset><legend>Weitere Optionen</legend>${check('headings_uppercase', 'Bereichsüberschriften in GROSSBUCHSTABEN')}${check('dark_mode', 'Dunklen Modus anbieten')}</fieldset>
+      <details${hasOwn ? ' open' : ''}><summary>Eigene Farben</summary><div id="own"></div></details>
+      <details${design.custom_css ? ' open' : ''}><summary>Eigenes CSS</summary><textarea name="custom_css" aria-label="Eigenes CSS" spellcheck="false">${esc(design.custom_css)}</textarea></details>`;
+    drawColors();
+  }
+
+  // Liste der Felder, die in der Konsole geändert werden müssen
+  function changes() {
+    const out = [], add = (label, value) => out.push(`<li>${label}: <strong>${esc(value)}</strong></li>`);
+    const diff = k => design[k] !== saved[k];
+    if (diff('theme')) add('Farbschema', LABELS.theme[design.theme]);
+    if (diff('accent')) add('Linkfarbe', LABELS.accent[design.accent] || 'leer lassen');
+    if (diff('dark_mode')) add('Dunklen Modus anbieten', design.dark_mode ? 'an' : 'aus');
+    for (const m of ['light', 'dark']) for (const k in LABELS.color)
+      if (design.custom_colors[m][k] !== saved.custom_colors[m][k]) add(`Eigene Farben → ${LABELS.mode[m]} → ${LABELS.color[k]}`, design.custom_colors[m][k] || 'leer lassen');
+    if (diff('font_body')) add('Schrift für Fließtext und Name', LABELS.font[design.font_body]);
+    if (diff('font_ui')) add('Schrift für Menü, Bereichsüberschriften und Fußzeile', LABELS.font[design.font_ui]);
+    if (diff('headings_uppercase')) add('Bereichsüberschriften in GROSSBUCHSTABEN', design.headings_uppercase ? 'an' : 'aus');
+    if (diff('font_size')) add('Schriftgröße in Pixel', design.font_size);
+    if (diff('width')) add('Maximale Textbreite in Pixel', design.width);
+    if (diff('photo_shape')) add('Form des Porträtfotos', LABELS.photo_shape[design.photo_shape]);
+    if (diff('photo_size')) add('Fotogröße in Pixel', design.photo_size);
+    if (diff('custom_css')) out.push(design.custom_css ? `<li>Eigenes CSS:<pre>${esc(design.custom_css)}</pre></li>` : '<li>Eigenes CSS: <strong>leer lassen</strong></li>');
+    return out;
+  }
+
+  function update() {
+    site.apply(design);
+    frame.contentDocument.documentElement.dataset.theme = mode;
+    const list = changes();
+    $('reset').disabled = !list.length;
+    $('todo').innerHTML = list.length
+      ? `<p class="hint">Öffne in der Admin-Konsole „1 · Allgemein“ → „Design“, stelle Folgendes ein und speichere:</p><ul>${list.join('')}</ul>`
+      : '<p class="hint">Die Vorschau zeigt das Design, das auf deiner Website gespeichert ist. Sobald du etwas änderst, steht hier, was du in der Konsole einstellen musst.</p>';
+  }
+
+  // Computer-Ansicht: volle Breite, verkleinert auf den verfügbaren Platz
+  function fit() {
+    stage.classList.toggle('phone', device === 'phone');
+    const w = device === 'phone' ? 375 : 1280, scale = Math.min(1, stage.clientWidth / w);
+    frame.style.width = `${Math.max(w, device === 'phone' ? 0 : stage.clientWidth)}px`;
+    frame.style.height = `${stage.clientHeight / scale}px`;
+    frame.style.transform = `scale(${scale})`;
+  }
+
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.own) {
+      design.custom_colors[mode][t.dataset.own] = t.value;
+      form.querySelector(`[data-clear=${t.dataset.own}]`).disabled = false;
+    } else if (t.type === 'checkbox') design[t.name] = t.checked;
+    else if (t.type === 'range') { design[t.name] = Number(t.value); $(`out-${t.name}`).textContent = `${t.value} px`; }
+    else design[t.name] = t.value;
+    if (t.name === 'theme' || t.name === 'accent') drawOwn();
+    update();
+  });
+  form.addEventListener('click', e => {
+    const k = e.target.dataset.clear;
+    if (!k) return;
+    design.custom_colors[mode][k] = '';
+    drawOwn(); update();
+    $(`own-${k}`).focus();
+  });
+  document.querySelector('.bar').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b);
+    if (b.dataset.device) { device = b.dataset.device; fit(); }
+    if (b.dataset.mode) { mode = b.dataset.mode; if (site) { drawColors(); update(); } }
+  });
+  $('reset').addEventListener('click', () => { design = structuredClone(saved); drawControls(); update(); });
+  new ResizeObserver(fit).observe(stage);
+
+  // Läuft auch nach einem Klick auf „Legal notice“ oder „Privacy“ in der Vorschau
+  async function connect() {
+    try {
+      const api = frame.contentWindow.siteDesign, settings = await api.ready;
+      site = api;
+      if (!design) { saved = normalize(settings.design); design = structuredClone(saved); drawControls(); }
+      update();
+    } catch {
+      $('todo').innerHTML = '<p>Die Vorschau konnte nicht geladen werden. Bitte lade die Seite neu.</p>';
+    }
+  }
+  frame.addEventListener('load', connect);
+  if (frame.contentDocument?.readyState === 'complete' && frame.contentWindow.siteDesign) connect();
+}
+</script>
+</body>
+</html>
