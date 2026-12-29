@@ -42,6 +42,8 @@ Jede Änderung wird von GitHub protokolliert und lässt sich zurücknehmen.
 
 ## Design anpassen
 
+**Erst ausprobieren:** Die Seite `vorschau.html` auf deiner Website ([Design-Vorschau öffnen](https://tokushimaken.github.io/Website-Selbstdarstellung/vorschau.html)) zeigt alle Schriften und Farben als Beispiel und deine echte Website als Mini-Seite, die sich bei jedem Klick anpasst. Dort wird nichts gespeichert. Unter der Vorschau steht, welche Werte du in der Konsole eintragen musst, damit die Website so aussieht. Den Link findest du auch in der Konsole bei *Farbschema* und *Schrift für Fließtext und Name*. Wenn du später eine eigene Domain nutzt, passe ihn in `.pages.yml` und hier an.
+
 Unter *1 · Allgemein* → *Design* stellst du ein:
 
 - **Farbschema** aus einer Liste wählen (z. B. „Klassisch“, „Sand“, „Salbei“, „Nachtblau“). Jedes Schema bringt passende Farben für den hellen und dunklen Modus mit.
